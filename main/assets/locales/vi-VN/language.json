@@ -3,6 +3,7 @@
         "type": "vi-VN"
     },
     "strings": {
+        "ALARM": "Báo thức",
         "WARNING": "Cảnh báo",
         "INFO": "Thông tin",
         "ERROR": "Lỗi",

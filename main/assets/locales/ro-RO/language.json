@@ -3,6 +3,7 @@
         "type": "ro-RO"
     },
     "strings": {
+        "ALARM": "Alarmă",
         "WARNING": "Avertisment",
         "INFO": "Informație",
         "ERROR": "Eroare",

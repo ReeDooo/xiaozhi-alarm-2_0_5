@@ -3,6 +3,7 @@
         "type": "pt-PT"
     },
     "strings": {
+        "ALARM": "Alarme",
         "WARNING": "Aviso",
         "INFO": "Informação",
         "ERROR": "Erro",

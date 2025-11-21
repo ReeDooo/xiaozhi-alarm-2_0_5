@@ -3,6 +3,7 @@
         "type": "ko-KR"
     },
     "strings": {
+        "ALARM": "알람",
         "WARNING": "경고",
         "INFO": "정보",
         "ERROR": "오류",

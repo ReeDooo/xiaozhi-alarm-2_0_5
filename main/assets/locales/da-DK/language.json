@@ -3,6 +3,7 @@
         "type": "da-DK"
     },
     "strings": {
+        "ALARM": "Alarm",
         "WARNING": "Advarsel",
         "INFO": "Information",
         "ERROR": "Fejl",

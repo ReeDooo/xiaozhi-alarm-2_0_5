@@ -3,6 +3,7 @@
         "type": "zh-TW"
     },
     "strings": {
+        "ALARM": "鬧鐘",
         "WARNING": "警告",
         "INFO": "資訊",
         "ERROR": "錯誤",

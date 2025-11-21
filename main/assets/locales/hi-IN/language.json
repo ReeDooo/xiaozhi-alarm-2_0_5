@@ -3,6 +3,7 @@
         "type": "hi-IN"
     },
     "strings": {
+        "ALARM": "अलार्म",
         "WARNING": "चेतावनी",
         "INFO": "जानकारी",
         "ERROR": "त्रुटि",

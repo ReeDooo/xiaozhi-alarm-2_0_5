@@ -3,6 +3,7 @@
         "type": "hr-HR"
     },
     "strings": {
+        "ALARM": "Alarm",
         "WARNING": "Upozorenje",
         "INFO": "Informacije",
         "ERROR": "Greška",

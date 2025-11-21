@@ -3,6 +3,7 @@
         "type": "nb-NO"
     },
     "strings": {
+        "ALARM": "Alarm",
         "WARNING": "Advarsel",
         "INFO": "Informasjon",
         "ERROR": "Feil",

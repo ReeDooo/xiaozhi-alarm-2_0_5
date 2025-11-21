@@ -3,6 +3,7 @@
         "type": "ja-JP"
     },
     "strings": {
+        "ALARM": "アラーム",
         "WARNING": "警告",
         "INFO": "情報",
         "ERROR": "エラー",

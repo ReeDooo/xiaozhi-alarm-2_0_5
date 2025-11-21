@@ -3,6 +3,7 @@
         "type": "fil-PH"
     },
     "strings": {
+        "ALARM": "Alarm",
         "WARNING": "Babala",
         "INFO": "Impormasyon",
         "ERROR": "Error",

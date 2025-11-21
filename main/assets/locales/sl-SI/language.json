@@ -3,6 +3,7 @@
         "type": "sl-SI"
     },
     "strings": {
+        "ALARM": "Budilka",
         "WARNING": "Opozorilo",
         "INFO": "Informacije",
         "ERROR": "Napaka",

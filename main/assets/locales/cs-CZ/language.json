@@ -3,6 +3,7 @@
         "type": "cs-CZ"
     },
     "strings": {
+        "ALARM": "Budík",
         "WARNING": "Varování",
         "INFO": "Informace",
         "ERROR": "Chyba",

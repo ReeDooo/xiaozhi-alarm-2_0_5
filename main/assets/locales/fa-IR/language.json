@@ -3,6 +3,7 @@
         "type": "fa-IR"
     },
     "strings": {
+        "ALARM": "آلارم",
         "WARNING": "هشدار",
         "INFO": "اطلاعات",
         "ERROR": "خطا",

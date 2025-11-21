@@ -3,6 +3,7 @@
         "type": "it-IT"
     },
     "strings": {
+        "ALARM": "Sveglia",
         "WARNING": "Avviso",
         "INFO": "Informazione",
         "ERROR": "Errore",

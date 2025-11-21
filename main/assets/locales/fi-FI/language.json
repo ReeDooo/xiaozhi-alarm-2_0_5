@@ -3,6 +3,7 @@
         "type": "fi-FI"
     },
     "strings": {
+        "ALARM": "Herätys",
         "WARNING": "Varoitus",
         "INFO": "Tieto",
         "ERROR": "Virhe",

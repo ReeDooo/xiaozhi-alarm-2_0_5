@@ -3,6 +3,7 @@
         "type": "tr-TR"
     },
     "strings": {
+        "ALARM": "Alarm",
         "WARNING": "Uyarı",
         "INFO": "Bilgi",
         "ERROR": "Hata",

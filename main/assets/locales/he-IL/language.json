@@ -3,6 +3,7 @@
         "type": "he-IL"
     },
     "strings": {
+        "ALARM": "שעון מעורר",
         "WARNING": "אזהרה",
         "INFO": "מידע",
         "ERROR": "שגיאה",

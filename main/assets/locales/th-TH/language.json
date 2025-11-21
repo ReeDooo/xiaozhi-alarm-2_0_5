@@ -3,6 +3,7 @@
         "type": "th-TH"
     },
     "strings": {
+        "ALARM": "นาฬิกาปลุก",
         "WARNING": "คำเตือน",
         "INFO": "ข้อมูล",
         "ERROR": "ข้อผิดพลาด",

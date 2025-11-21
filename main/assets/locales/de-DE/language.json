@@ -3,6 +3,7 @@
         "type": "de-DE"
     },
     "strings": {
+        "ALARM": "Wecker",
         "WARNING": "Warnung",
         "INFO": "Information",
         "ERROR": "Fehler",

@@ -782,4 +782,25 @@ menu "TAIJIPAI_S3_CONFIG"
         启动双声道
 endmenu
 
+
+menu "XVSENFENG_ALARM"
+    config USE_ALARM
+        bool "启用闹钟功能"
+        default y
+        help
+            启用闹钟功能
+    config ALARM_USE_SD_CARD
+        bool "闹钟使用SD卡存储"
+        default n
+        help
+            闹钟数据存储在SD卡中
+
+    config ALARM_SD_CARD_MOUNT_POINT
+        string "闹钟SD卡挂载点"
+        default "/sdcard"
+        depends on ALARM_USE_SD_CARD
+        help
+            闹钟SD卡挂载点
+endmenu
+
 endmenu

@@ -3,6 +3,7 @@
         "type": "sv-SE"
     },
     "strings": {
+        "ALARM": "Väckarklocka",
         "WARNING": "Varning",
         "INFO": "Information",
         "ERROR": "Fel",

@@ -15,8 +15,9 @@
 #include "ota.h"
 #include "audio_service.h"
 #include "device_state_event.h"
-
-
+#if CONFIG_USE_ALARM
+#include "general_timer.h"
+#endif
 #define MAIN_EVENT_SCHEDULE (1 << 0)
 #define MAIN_EVENT_SEND_AUDIO (1 << 1)
 #define MAIN_EVENT_WAKE_WORD_DETECTED (1 << 2)
@@ -24,6 +25,9 @@
 #define MAIN_EVENT_ERROR (1 << 4)
 #define MAIN_EVENT_CHECK_NEW_VERSION_DONE (1 << 5)
 #define MAIN_EVENT_CLOCK_TICK (1 << 6)
+#if CONFIG_USE_ALARM
+#define MAIN_EVENT_ALARM (1 << 7)
+#endif
 
 
 enum AecMode {
@@ -63,6 +67,15 @@ public:
     AecMode GetAecMode() const { return aec_mode_; }
     void PlaySound(const std::string_view& sound);
     AudioService& GetAudioService() { return audio_service_; }
+
+#if CONFIG_USE_ALARM
+    //test
+    // AlarmManager* alarm_m_ = nullptr;
+    GeneralTimer *general_timer_ = nullptr;
+    void SendMessage(std::string& message);
+    void SetAlarmEvent();
+    void ClearAlarmEvent();
+#endif
 
 private:
     Application();

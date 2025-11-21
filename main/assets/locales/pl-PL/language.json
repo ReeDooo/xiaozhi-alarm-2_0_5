@@ -3,6 +3,7 @@
         "type": "pl-PL"
     },
     "strings": {
+        "ALARM": "Budzik",
         "WARNING": "Ostrzeżenie",
         "INFO": "Informacja",
         "ERROR": "Błąd",

@@ -3,6 +3,7 @@
         "type": "ms-MY"
     },
     "strings": {
+        "ALARM": "Penggera",
         "WARNING": "Amaran",
         "INFO": "Maklumat",
         "ERROR": "Ralat",

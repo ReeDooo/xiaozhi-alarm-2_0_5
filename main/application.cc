@@ -31,6 +31,9 @@ static const char* const STATE_STRINGS[] = {
     "upgrading",
     "activating",
     "audio_testing",
+#if CONFIG_USE_ALARM
+    "alarm",
+#endif
     "fatal_error",
     "invalid_state"
 };
@@ -261,6 +264,15 @@ void Application::ToggleChatState() {
         SetDeviceState(kDeviceStateWifiConfiguring);
         return;
     }
+
+#if CONFIG_USE_ALARM
+    if (device_state_ == kDeviceStateAlarm) {
+        general_timer_->ClearRinging();
+        // ESP_LOGI(TAG, "Alarm cleared, Toggle to idle");
+        SetDeviceState(kDeviceStateIdle);
+        return;
+    }
+#endif
 
     if (!protocol_) {
         ESP_LOGE(TAG, "Protocol not initialized");
@@ -534,6 +546,10 @@ void Application::Start() {
     bool protocol_started = protocol_->Start();
 
     SystemInfo::PrintHeapStats();
+
+#if CONFIG_USE_ALARM
+    general_timer_ = new GeneralTimer();
+#endif
     SetDeviceState(kDeviceStateIdle);
 
     has_server_time_ = ota.HasServerTime();
@@ -565,6 +581,9 @@ void Application::MainEventLoop() {
             MAIN_EVENT_WAKE_WORD_DETECTED |
             MAIN_EVENT_VAD_CHANGE |
             MAIN_EVENT_CLOCK_TICK |
+#if CONFIG_USE_ALARM
+            MAIN_EVENT_ALARM |
+#endif
             MAIN_EVENT_ERROR, pdTRUE, pdFALSE, portMAX_DELAY);
 
         if (bits & MAIN_EVENT_ERROR) {
@@ -612,6 +631,45 @@ void Application::MainEventLoop() {
                 SystemInfo::PrintHeapStats();
             }
         }
+#if CONFIG_USE_ALARM
+        if(bits & MAIN_EVENT_ALARM){
+            // 闹钟来了
+            
+            static bool to_clear_alarm_event = false;
+            if(general_timer_->isRinging()){
+                
+                if(device_state_ != kDeviceStateAlarm){
+                    if (device_state_ == kDeviceStateActivating) {
+                        Reboot();
+                        return;
+                    } else if (device_state_ == kDeviceStateSpeaking) {
+                        ESP_LOGI(TAG, "Alarm ring, abort speaking");
+                        AbortSpeaking(kAbortReasonNone);
+                        protocol_->CloseAudioChannel();
+                        aborted_ = false; // 不停止本地的播放
+                    } else if (device_state_ == kDeviceStateListening) {
+                        ESP_LOGI(TAG, "Alarm ring, close audio channel");
+                        // protocol_->CloseAudioChannel();
+                    }
+                    ESP_LOGI(TAG, "Alarm ring, begging status %d", device_state_);
+                    SetDeviceState(kDeviceStateAlarm); //强制设置为播放模式
+                    auto display = Board::GetInstance().GetDisplay();
+                    display->SetChatMessage("system", general_timer_->GetAlarmMessage().c_str());
+                    display->SetEmotion("neutral");
+                }
+                if(audio_service_.IsIdle()){
+                    PlaySound(Lang::Sounds::OGG_ALARM_RING);
+                }
+                SetAlarmEvent();
+                to_clear_alarm_event = true;
+            }else{
+                if(to_clear_alarm_event){
+                    ClearAlarmEvent();
+                    to_clear_alarm_event = false;
+                }
+            }
+        }
+#endif
     }
 }
 
@@ -651,6 +709,38 @@ void Application::OnWakeWordDetected() {
     } else if (device_state_ == kDeviceStateActivating) {
         SetDeviceState(kDeviceStateIdle);
     }
+#if CONFIG_USE_ALARM
+    else if (device_state_ == kDeviceStateAlarm) {
+        general_timer_->ClearRinging();
+        ESP_LOGI(TAG, "Alarm detected, start listening");
+        //SetDeviceState(kDeviceStateAlarm);
+        audio_service_.EncodeWakeWord();
+
+        if (!protocol_->IsAudioChannelOpened()) {
+            SetDeviceState(kDeviceStateConnecting);
+            if (!protocol_->OpenAudioChannel()) {
+                audio_service_.EnableWakeWordDetection(true);
+                return;
+            }
+        }
+
+        auto wake_word = audio_service_.GetLastWakeWord();
+        ESP_LOGI(TAG, "Wake word detected: %s", wake_word.c_str());
+#if CONFIG_SEND_WAKE_WORD_DATA
+        // Encode and send the wake word data to the server
+        while (auto packet = audio_service_.PopWakeWordPacket()) {
+            protocol_->SendAudio(std::move(packet));
+        }
+        // Set the chat state to wake word detected
+        protocol_->SendWakeWordDetected(wake_word);
+        SetListeningMode(aec_mode_ == kAecOff ? kListeningModeAutoStop : kListeningModeRealtime);
+#else
+        SetListeningMode(aec_mode_ == kAecOff ? kListeningModeAutoStop : kListeningModeRealtime);
+        // Play the pop up sound to indicate the wake word is detected
+        audio_service_.PlaySound(Lang::Sounds::OGG_POPUP);
+#endif
+    }
+#endif
 }
 
 void Application::AbortSpeaking(AbortReason reason) {
@@ -682,6 +772,9 @@ void Application::SetDeviceState(DeviceState state) {
     auto& board = Board::GetInstance();
     auto display = board.GetDisplay();
     auto led = board.GetLed();
+#if CONFIG_USE_ALARM
+    auto codec = Board::GetInstance().GetAudioCodec();
+#endif
     led->OnStateChanged();
     switch (state) {
         case kDeviceStateUnknown:
@@ -718,6 +811,15 @@ void Application::SetDeviceState(DeviceState state) {
             }
             audio_service_.ResetDecoder();
             break;
+#if CONFIG_USE_ALARM
+        case kDeviceStateAlarm:
+            audio_service_.ResetDecoder();
+            codec->EnableOutput(true);
+            audio_service_.EnableVoiceProcessing(false);
+            audio_service_.EnableWakeWordDetection(true);
+            display->SetStatus(Lang::Strings::ALARM);
+            break;
+#endif
         default:
             // Do nothing
             break;
@@ -895,3 +997,45 @@ void Application::SetAecMode(AecMode mode) {
 void Application::PlaySound(const std::string_view& sound) {
     audio_service_.PlaySound(sound);
 }
+
+
+#if CONFIG_USE_ALARM
+
+void Application::SendMessage(std::string& message) {
+    ESP_LOGI(TAG, "Send message: %s", message.c_str());
+    message.erase(std::remove(message.begin(), message.end(), '\n'), message.end());
+    message.erase(std::remove(message.begin(), message.end(), '\r'), message.end());
+    message.erase(std::remove(message.begin(), message.end(), '\"'), message.end());
+    if (device_state_ == kDeviceStateIdle) {
+        ToggleChatState();
+        Schedule([this, message]() {
+            if (protocol_) {
+                protocol_->SendWakeWordDetected(message); 
+            }
+        }); 
+    } else if (device_state_ == kDeviceStateSpeaking) {
+        Schedule([this, message]() {
+            AbortSpeaking(kAbortReasonNone);
+            SetListeningMode(kListeningModeManualStop);
+            if (protocol_) {
+                protocol_->SendWakeWordDetected(message); 
+            }
+        });
+    } else if (device_state_ == kDeviceStateListening) {   
+        Schedule([this, message]() {
+            if (protocol_) {
+                protocol_->SendWakeWordDetected(message); 
+            }
+        });
+    }
+
+}
+
+void Application::SetAlarmEvent(){
+    xEventGroupSetBits(event_group_, MAIN_EVENT_ALARM);
+}
+
+void Application::ClearAlarmEvent(){
+    xEventGroupClearBits(event_group_, MAIN_EVENT_ALARM);
+}
+#endif

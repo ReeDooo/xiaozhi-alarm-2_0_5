@@ -3,6 +3,7 @@
         "type": "ca-ES"
     },
     "strings": {
+        "ALARM": "Despertador",
         "WARNING": "Advertència",
         "INFO": "Informació",
         "ERROR": "Error",
