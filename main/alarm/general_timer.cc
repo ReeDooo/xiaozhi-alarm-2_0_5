@@ -1,5 +1,5 @@
 /*
- * @Descripttion: 
+ * @Descripttion: 闹钟
  * @Author: Xvsenfeng helloworldjiao@163.com
  * @LastEditors: Please set LastEditors
  * Copyright (c) 2025 by helloworldjiao@163.com, All Rights Reserved. 
@@ -17,7 +17,7 @@
 #include "display.h"
 
 
-#define TAG "GeneralTimer"
+#define TAG "XvSenfengTimer"
 
 static bool ringing_ = false;
 std::string alarm_message_ = "";
@@ -57,6 +57,13 @@ bool GeneralTimer::isRinging(){
 }
 
 GeneralTimer::GeneralTimer(){
+    ESP_LOGI(TAG, "***************************************");
+    ESP_LOGI(TAG, "*    General Timer initialized.       *");
+    ESP_LOGI(TAG, "*    Author : XvSenfeng               *");
+    ESP_LOGI(TAG, "*    QQ群: 719932592                  *");
+    ESP_LOGI(TAG, "*    移植代码需要标明作者信息         *");
+    ESP_LOGI(TAG, "***************************************");
+
     // 读取定时器事件列表
     esp_timer_create_args_t clock_timer_args = {
         .callback = [](void* arg) {
