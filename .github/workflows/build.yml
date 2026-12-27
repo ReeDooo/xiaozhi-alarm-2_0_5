@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       board:
-        description: 'Board Type'
+        description: 'Board Directory'
         required: true
-        default: 'bread-compact-wifi-lcd'
+        default: 'bread-compact-wifi'
 
 jobs:
   build:
@@ -23,6 +23,7 @@ jobs:
       - name: Build Firmware
         run: |
           python scripts/release.py ${{ github.event.inputs.board }}
+          ls -lh releases/
 
       - name: Upload Firmware Artifact
         uses: actions/upload-artifact@v4
