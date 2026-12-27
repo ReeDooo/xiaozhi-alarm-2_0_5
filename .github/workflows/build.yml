@@ -28,7 +28,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: xiaozhi-alarm-firmware
-          path: |
-            releases/*.zip
-            build/merged-binary.bin
-            build/xiaozhi.bin
+          if-no-files-found: error
+          path: releases/*.zip
